@@ -122,3 +122,10 @@ dist
 .pnp.*
 
 # End of https://mrkandreev.name/snippets/gitignore-generator/#Node
+
+# Environment variables
+.env.*
+!.env.example
+
+# Temporary uploaded files
+public/temp/

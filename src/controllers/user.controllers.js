@@ -8,6 +8,12 @@ import jwt from "jsonwebtoken"
 import mongoose from "mongoose"
 import { channel } from "diagnostics_channel"
 
+const authCookieOptions = () => ({
+    httpOnly: true,
+    secure: process.env.NODE_ENV !== "development",
+    sameSite: process.env.NODE_ENV === "development" ? "lax" : "none"
+})
+
 const generateAccessAndRefereshTokens = async(userId) =>{
     try {
         const user = await User.findById(userId)
@@ -156,10 +162,7 @@ const loginUser = asynHandler(async (req,res) => {
 
     const loggedInUser = await User.findById(user._id).select("-password -refreshToken")
 
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
+    const options = authCookieOptions()
 
     return res
     .status(200)
@@ -188,10 +191,7 @@ const logoutUser = asynHandler(async(req, res) => {
         }
     )
 
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
+    const options = authCookieOptions()
 
     return res
     .status(200)
@@ -221,10 +221,7 @@ const refreshAccessToken = asynHandler(async(req, res) => {
             throw new ApiError(401, "Refresh token is expired or used")
         }
 
-        const options = {
-            httpOnly: true,
-            secure: true
-        }    
+        const options = authCookieOptions()
 
         const {accessToken, newrefreshToken} = await generateAccessAndRefereshTokens(user._id)
 

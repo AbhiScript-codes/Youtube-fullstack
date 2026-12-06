@@ -1,12 +1,14 @@
 // require('dotenv').config({path: './env'})
 import dotenv from "dotenv"
-import connectDB from "./db/index.js";
-import { app } from "./app.js";
-
-
 dotenv.config({
     path: './.env'
 })
+
+// Load modules that read environment variables only after dotenv is configured.
+const [{ default: connectDB }, { app }] = await Promise.all([
+    import("./db/index.js"),
+    import("./app.js")
+])
 
 
 
